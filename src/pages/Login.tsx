@@ -1,19 +1,29 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Navigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { useAuth } from "../App";
 import { Lock, Mail, Loader2, AlertCircle } from "lucide-react";
 import { motion } from "motion/react";
 import { cn } from "../lib/utils";
 
 export default function Login() {
+  const { user, isAdmin } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  
+
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || "/admin/dashboard";
+  const rawFrom = location.state?.from?.pathname;
+  const from =
+    rawFrom && rawFrom !== "/" && rawFrom !== "/login"
+      ? rawFrom
+      : "/admin/dashboard";
+
+  if (user && isAdmin) {
+    return <Navigate to={from} replace />;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,8 +36,8 @@ export default function Login() {
         password,
       });
       if (loginError) throw loginError;
-      
-      setTimeout(() => navigate(from, { replace: true }), 500);
+
+      setTimeout(() => navigate(from, { replace: true }), 150);
     } catch (err: any) {
       console.error("Auth error:", err);
       setError("Email atau sandi salah. Silakan coba lagi.");
@@ -37,76 +47,83 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-6">
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
+    <div className="min-h-[82vh] flex items-center justify-center px-4 sm:px-6 bg-[#F8F4EE]">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="max-w-md w-full bg-white rounded-[32px] shadow-2xl p-8 border border-black/5"
+        className="max-w-md w-full bg-[#FFFEFC] rounded-xl shadow-[0_20px_52px_rgba(34,5,16,0.09)] p-8 border border-[#DFD5C8] ring-1 ring-[#C59B52]/20"
       >
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-pastel-pink rounded-2xl flex items-center justify-center mx-auto mb-4 border border-pastel-pink-dark/10">
-            <Lock className="w-8 h-8 text-pastel-pink-dark" />
+          <div className="w-14 h-14 bg-[#F5E8EC] border border-[#E4C9D2] rounded-xl flex items-center justify-center mx-auto mb-4">
+            <Lock className="w-6 h-6 text-[#5E0D2B]" />
           </div>
-          <h2 className="text-2xl font-bold text-pastel-pink-dark">
+          <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#9E732F] mb-1">
+            Otorisasi Pengelola
+          </p>
+          <h2 className="font-serif text-3xl font-semibold text-[#1C1518]">
             Masuk Admin
           </h2>
-          <p className="text-sm text-gray-400 mt-1">
-            Hanya untuk pengelola Bizga
+          <p className="text-sm text-[#5A4C52] mt-1">
+            Portal pengelola direktori Bizga
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {error && (
-            <div className="bg-soft-red-50 text-soft-red-600 p-4 rounded-xl text-xs font-bold flex items-center gap-2 border border-soft-red-100">
+            <div className="bg-[#FDF2F2] text-[#A92828] p-4 rounded-lg text-xs font-semibold flex items-center gap-2 border border-[#FADDDD]">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               {error}
             </div>
           )}
 
-          <div className="space-y-2">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">Email</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-[#5A4C52] ml-0.5">
+              Email
+            </label>
             <div className="relative">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300" />
-              <input 
-                type="email" 
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7A6B71]" />
+              <input
+                type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@bizga.com"
-                className="w-full pl-12 pr-4 py-4 bg-pastel-pink/10 border-none rounded-2xl focus:ring-2 focus:ring-pastel-pink-dark/10 font-medium transition-all"
+                className="w-full pl-11 pr-4 py-3.5 bg-[#F8F4EE] border border-[#DFD5C8] rounded-lg focus:outline-none focus:border-[#5E0D2B] text-sm font-medium text-[#1C1518] transition-colors"
               />
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">Kata Sandi</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-[#5A4C52] ml-0.5">
+              Kata Sandi
+            </label>
             <div className="relative">
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300" />
-              <input 
-                type="password" 
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7A6B71]" />
+              <input
+                type="password"
                 required
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••"
-                className="w-full pl-12 pr-4 py-4 bg-pastel-pink/10 border-none rounded-2xl focus:ring-2 focus:ring-pastel-pink-dark/10 font-medium transition-all"
+                className="w-full pl-11 pr-4 py-3.5 bg-[#F8F4EE] border border-[#DFD5C8] rounded-lg focus:outline-none focus:border-[#5E0D2B] text-sm font-medium text-[#1C1518] transition-colors"
               />
             </div>
           </div>
 
-          <button 
+          <button
             type="submit"
             disabled={loading}
             className={cn(
-              "w-full py-4 bg-pastel-pink text-pastel-pink-dark font-bold rounded-2xl shadow-lg hover:bg-pastel-pink/80 transition-all flex items-center justify-center gap-2",
+              "w-full py-3.5 bg-[#5E0D2B] text-[#F8F4EE] font-semibold text-sm rounded-lg border border-[#C59B52]/30 shadow-[0_6px_18px_rgba(34,5,16,0.18)] hover:bg-[#3D071B] transition-all flex items-center justify-center gap-2 cursor-pointer",
               loading && "opacity-50 cursor-not-allowed"
             )}
           >
-            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Masuk"}
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Masuk"}
           </button>
         </form>
 
-        <p className="mt-8 text-center text-[10px] text-gray-300 font-medium uppercase tracking-widest border-t border-gray-50 pt-6">
+        <p className="mt-8 text-center text-xs text-[#685A60] border-t border-[#DFD5C8] pt-5">
           Bizga © 2026 Admin Portal
         </p>
       </motion.div>

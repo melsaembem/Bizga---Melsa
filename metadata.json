@@ -2,5 +2,7 @@
   "name": "Bizga: Katalog UMKM & Jasa Duren Sawit",
   "description": "Katalog digital UMKM & jasa warga Duren Sawit yang elegan dan minimalis. Membantu warga mempromosikan usaha melalui katalog terpusat dan integrasi WhatsApp.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

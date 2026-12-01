@@ -25,6 +25,8 @@ import Riwayat from "./pages/Riwayat";
 
 // Components
 import Navbar from "./components/Navbar";
+import OfflineIndicator from "./components/OfflineIndicator";
+import Footer from "./components/Footer";
 
 interface AuthContextType {
   user: User | null;
@@ -40,8 +42,8 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Consider as admin if logged in (since only admin account will be created by user manually in this app context)
-  const isAdmin = user?.email === 'melsaembem@gmail.com';
+  // Consider as admin if logged in (only admin accounts are created in Supabase Auth)
+  const isAdmin = Boolean(user);
 
   useEffect(() => {
     // Get initial session
@@ -61,8 +63,8 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-soft-pink-800"></div>
+      <div className="min-h-screen flex items-center justify-center bg-[#F8F4EE]">
+        <div className="animate-spin rounded-full h-11 w-11 border-2 border-[#DFD5C8] border-t-[#5E0D2B]"></div>
       </div>
     );
   }
@@ -70,45 +72,66 @@ export default function App() {
   return (
     <AuthContext.Provider value={{ user, loading, isAdmin }}>
       <Router>
-        <div className="min-h-screen bg-soft-pink-50/10 pb-20 md:pb-0 font-sans">
-          <Navbar />
-          <div className="pt-16">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/katalog" element={<Katalog />} />
-              <Route path="/bisnis/:id" element={<BusinessDetail />} />
-              <Route path="/riwayat" element={<Riwayat />} />
-              
-              {/* Auth Route */}
-              <Route path="/login" element={<Login />} />
-              <Route path="/admin/login" element={<Navigate to="/login" replace />} /> {/* Deprecated route mapping */}
-
-              {/* Both Admin and User can upload, it depends on status */}
-              <Route path="/upload" element={
-                <Upload />
-              } />
-              {/* Fallback for old route */}
-              <Route path="/admin/upload" element={<Navigate to="/upload" replace />} />
-
-              {/* Admin Routes */}
-              <Route path="/admin/dashboard" element={
-                <AdminRoute>
-                  <AdminDashboard />
-                </AdminRoute>
-              } />
-              <Route path="/admin/edit/:id" element={
-                <RequireAuth>
-                  <Upload />
-                </RequireAuth>
-              } />
-              
-              {/* Fallback */}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </div>
-        </div>
+        <AppShell />
       </Router>
     </AuthContext.Provider>
+  );
+}
+
+function AppShell() {
+  const location = useLocation();
+  const isAdminDashboard = location.pathname.startsWith("/admin/dashboard");
+
+  return (
+    <div
+      className={
+        isAdminDashboard
+          ? "min-h-screen bg-[#F8F4EE] text-[#1C1518] overflow-x-clip font-sans"
+          : "min-h-screen flex flex-col bg-[#F8F4EE] text-[#1C1518] pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-0 font-sans overflow-x-clip"
+      }
+    >
+      {!isAdminDashboard && <Navbar />}
+      <OfflineIndicator />
+      <div className={isAdminDashboard ? "" : "pt-16 flex-1 flex flex-col"}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/katalog" element={<Katalog />} />
+          <Route path="/bisnis/:id" element={<BusinessDetail />} />
+          <Route path="/riwayat" element={<Riwayat />} />
+
+          {/* Auth Route */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/admin/login" element={<Navigate to="/login" replace />} />
+
+          {/* Both Admin and User can upload, it depends on status */}
+          <Route path="/upload" element={<Upload />} />
+          <Route path="/admin/upload" element={<Navigate to="/upload" replace />} />
+
+          {/* Admin Routes */}
+          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+          <Route
+            path="/admin/dashboard"
+            element={
+              <AdminRoute>
+                <AdminDashboard />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/edit/:id"
+            element={
+              <RequireAuth>
+                <Upload />
+              </RequireAuth>
+            }
+          />
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
+      {!isAdminDashboard && <Footer />}
+    </div>
   );
 }
 

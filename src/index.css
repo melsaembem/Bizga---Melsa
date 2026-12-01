@@ -1,58 +1,91 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Cormorant Garamond", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-admin: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  --color-soft-pink-50: #FDF2F8;
-  --color-soft-pink-100: #FCE7F3;
-  --color-soft-pink-200: #FBCFE8;
-  --color-soft-pink-300: #F9A8D4;
-  --color-soft-pink-400: #F472B6;
-  --color-soft-pink-500: #EC4899;
-  --color-soft-pink-600: #DB2777;
-  --color-soft-pink-700: #BE185D;
-  --color-soft-pink-800: #9D174D;
-  --color-soft-pink-900: #831843;
+  /* Classic Heritage Maison Palette */
+  --color-ivory-50: #F8F4EE;
+  --color-ivory-100: #EFE8DD;
+  --color-ivory-200: #DFD5C8;
+  --color-ink-900: #1C1518;
+  --color-ink-700: #46393E;
+  --color-ink-500: #685A60;
 
-  --color-soft-green-50: #F0FDF4;
-  --color-soft-green-100: #DCFCE7;
-  --color-soft-green-200: #BBF7D0;
-  --color-soft-green-500: #22C55E;
-  --color-soft-green-600: #16A34A;
-  --color-soft-green-700: #15803D;
-  --color-soft-green-800: #166534;
+  --color-gold-50: #FBF7EF;
+  --color-gold-100: #F3E6CE;
+  --color-gold-400: #C59B52;
+  --color-gold-600: #9E732F;
 
-  --color-soft-red-50: #FEF2F2;
-  --color-soft-red-100: #FEE2E2;
-  --color-soft-red-200: #FECACA;
-  --color-soft-red-500: #EF4444;
-  --color-soft-red-600: #DC2626;
-  
-  --color-soft-yellow-50: #FFFBEB;
-  --color-soft-yellow-100: #FEF3C7;
-  --color-soft-yellow-200: #FDE68A;
-  --color-soft-yellow-800: #92400E;
+  /* Imperial Oxblood & Wine Scale */
+  --color-soft-pink-50: #F8F4EE;
+  --color-soft-pink-100: #F3E4E9;
+  --color-soft-pink-200: #E3C1CC;
+  --color-soft-pink-300: #C991A4;
+  --color-soft-pink-400: #9E516B;
+  --color-soft-pink-500: #7B163A;
+  --color-soft-pink-600: #6B1132;
+  --color-soft-pink-700: #5E0D2B;
+  --color-soft-pink-800: #3D071B;
+  --color-soft-pink-900: #220510;
 
-  --color-soft-blue-50: #EFF6FF;
-  --color-soft-blue-100: #DBEAFE;
-  --color-soft-blue-200: #BFDBFE;
-  --color-soft-blue-400: #60A5FA;
-  --color-soft-blue-500: #3B82F6;
-  --color-soft-blue-800: #1E40AF;
+  --color-soft-green-50: #ECF6F0;
+  --color-soft-green-100: #D3EADF;
+  --color-soft-green-200: #ACD8C2;
+  --color-soft-green-500: #186C4A;
+  --color-soft-green-600: #13573B;
+  --color-soft-green-700: #0F4730;
+  --color-soft-green-800: #0B3624;
 
-  /* Shortcuts for convenience */
-  --color-pastel-pink: var(--color-soft-pink-100);
-  --color-pastel-pink-dark: var(--color-soft-pink-800);
-  --color-brand-primary: var(--color-soft-pink-100);
-  --color-brand-secondary: var(--color-soft-pink-200);
+  --color-soft-red-50: #FCF1F1;
+  --color-soft-red-100: #F7DADA;
+  --color-soft-red-200: #EEB6B6;
+  --color-soft-red-500: #B83232;
+  --color-soft-red-600: #992222;
+
+  --color-soft-yellow-50: #FBF7EF;
+  --color-soft-yellow-100: #F3E6CE;
+  --color-soft-yellow-200: #E1C89B;
+  --color-soft-yellow-800: #875D1D;
+
+  --color-soft-blue-50: #EFF4F9;
+  --color-soft-blue-100: #DCE6F2;
+  --color-soft-blue-200: #BCCFE5;
+  --color-soft-blue-400: #5278A6;
+  --color-soft-blue-500: #2F5482;
+  --color-soft-blue-800: #1B385D;
+
+  /* Shortcuts */
+  --color-pastel-pink: var(--color-soft-pink-700);
+  --color-pastel-pink-dark: var(--color-soft-pink-50);
+  --color-brand-primary: var(--color-soft-pink-700);
+  --color-brand-secondary: var(--color-gold-400);
 }
 
 @layer base {
+  html,
   body {
+    overflow-x: clip;
+    max-width: 100%;
+    background-color: #F8F4EE;
+    color: #1C1518;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
   }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .hide-scrollbar::-webkit-scrollbar {

@@ -95,6 +95,10 @@ ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS last_payment_date TIMESTA
 ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS rejection_reason TEXT;
 ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS registrant_name TEXT;
 ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS registrant_phone TEXT;
+ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
+ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
+ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ;
+ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS kelurahan TEXT;
 
 -- Enable RLS
 ALTER TABLE public.businesses ENABLE ROW LEVEL SECURITY;
@@ -106,9 +110,9 @@ ALTER TABLE public.user_profiles ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public Read Access" ON public.businesses;
 CREATE POLICY "Public Read Access" ON public.businesses FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Owners can update their own business" ON public.businesses;
-CREATE POLICY "Owners can update their own business" ON public.businesses FOR UPDATE USING (auth.uid() = owner_id OR auth.role() = 'authenticated' OR owner_id IS NULL);
+CREATE POLICY "Owners can update their own business" ON public.businesses FOR UPDATE USING (auth.uid() = owner_id OR auth.role() = 'authenticated' OR auth.uid() IS NOT NULL OR owner_id IS NULL);
 DROP POLICY IF EXISTS "Owners can delete their own business" ON public.businesses;
-CREATE POLICY "Owners can delete their own business" ON public.businesses FOR DELETE USING (auth.uid() = owner_id OR auth.role() = 'authenticated');
+CREATE POLICY "Owners can delete their own business" ON public.businesses FOR DELETE USING (auth.uid() = owner_id OR auth.role() = 'authenticated' OR auth.uid() IS NOT NULL);
 DROP POLICY IF EXISTS "Anyone can create a business" ON public.businesses;
 CREATE POLICY "Anyone can create a business" ON public.businesses FOR INSERT WITH CHECK (true);
 
@@ -116,15 +120,16 @@ CREATE POLICY "Anyone can create a business" ON public.businesses FOR INSERT WIT
 DROP POLICY IF EXISTS "Public Read Reviews" ON public.reviews;
 CREATE POLICY "Public Read Reviews" ON public.reviews FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Anyone can insert a review" ON public.reviews;
-CREATE POLICY "Anyone can insert a review" ON public.reviews FOR INSERT WITH CHECK (true); -- Allowing guest reviews as per UI or Authenticated only?
--- If restricted to authenticated: CREATE POLICY "Authenticated users can review" ON public.reviews FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Anyone can insert a review" ON public.reviews FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Admin Delete Reviews" ON public.reviews;
+CREATE POLICY "Admin Delete Reviews" ON public.reviews FOR DELETE USING (auth.role() = 'authenticated' OR auth.uid() IS NOT NULL);
 
 -- Promos Policies
 DROP POLICY IF EXISTS "Public Read Promos" ON public.promos;
 CREATE POLICY "Public Read Promos" ON public.promos FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Owners can manage promos" ON public.promos;
 CREATE POLICY "Owners can manage promos" ON public.promos FOR ALL USING (
-    EXISTS (
+    auth.role() = 'authenticated' OR auth.uid() IS NOT NULL OR EXISTS (
         SELECT 1 FROM public.businesses 
         WHERE id = public.promos.business_id AND owner_id = auth.uid()
     )

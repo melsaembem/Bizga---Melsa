@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D11E68" />
+      <stop offset="100%" stop-color="#9D134C" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect x="36" y="36" width="440" height="440" rx="92" stroke="#FFF2F7" stroke-opacity="0.18" stroke-width="6" />
+  <!-- Storefront Roof / Awning -->
+  <path
+    d="M124 196C124 176.118 140.118 160 160 160H352C371.882 160 388 176.118 388 196V220C388 237.673 373.673 252 356 252C341.768 252 329.708 242.712 325.568 229.872C321.428 242.712 309.368 252 295.136 252C280.904 252 268.844 242.712 264.704 229.872C260.564 242.712 248.504 252 234.272 252C220.04 252 207.98 242.712 203.84 229.872C199.7 242.712 187.64 252 173.408 252C155.735 252 141.408 237.673 141.408 220V212"
+    fill="#FFF2F7"
+  />
+  <path
+    d="M126 198L142 156C146.5 144.2 157.8 136 170.5 136H341.5C354.2 136 365.5 144.2 370 156L386 198C390.2 209 382.1 221 370.3 221H141.7C129.9 221 121.8 209 126 198Z"
+    fill="#FFFFFF"
+  />
+  <!-- Store Body -->
+  <path
+    d="M148 238H364V348C364 363.464 351.464 376 336 376H176C160.536 376 148 363.464 148 348V238Z"
+    fill="#FFF2F7"
+  />
+  <!-- Door & Window -->
+  <rect x="184" y="278" width="64" height="98" rx="14" fill="#B8175A" />
+  <rect x="268" y="278" width="62" height="52" rx="12" fill="#E9A8C6" />
+  <circle cx="234" cy="328" r="5" fill="#FFF2F7" />
+</svg>

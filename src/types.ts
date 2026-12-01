@@ -21,14 +21,20 @@ export interface Business {
   jamBuka?: string;
   jamTutup?: string;
   alamat?: string;
+  kelurahan?: string | null;
   patokan?: string;
   linkMaps?: string;
+  latitude?: number | null;
+  longitude?: number | null;
   ownerId: string;
   rating: number;
   reviewCount: number;
   status: 'active' | 'archived' | 'pending' | 'rejected' | 'awaiting_payment';
   rejection_reason?: string;
   last_payment_date?: string;
+  approved_at?: string | null;
+  registrant_name?: string;
+  registrant_phone?: string;
   createdAt: any;
   updatedAt: any;
 }

@@ -28,6 +28,8 @@
         "rw": { "type": "string" },
         "whatsapp": { "type": "string" },
         "photoURL": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
         "ownerId": { "type": "string" },
         "rating": { "type": "number" },
         "reviewCount": { "type": "integer" },
