@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, useLocation, Navigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../App";
-import { Lock, Mail, Loader2, AlertCircle } from "lucide-react";
+import { Lock, Mail, Loader2, AlertCircle, Eye, EyeOff } from "lucide-react";
 import { motion } from "motion/react";
 import { cn } from "../lib/utils";
 
@@ -10,6 +10,7 @@ export default function Login() {
   const { user, isAdmin } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -27,20 +28,54 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
+      setError("Mohon masukkan email dan kata sandi admin.");
+      return;
+    }
+
+    if (
+      !import.meta.env.VITE_SUPABASE_URL ||
+      !import.meta.env.VITE_SUPABASE_ANON_KEY
+    ) {
+      setError(
+        "Konfigurasi Supabase belum diatur pada environment variables."
+      );
+      return;
+    }
+
     setLoading(true);
     setError("");
 
     try {
       const { error: loginError } = await supabase.auth.signInWithPassword({
-        email,
+        email: cleanEmail,
         password,
       });
-      if (loginError) throw loginError;
+
+      if (loginError) {
+        const msg = (loginError.message || "").toLowerCase();
+        if (msg.includes("invalid login credentials")) {
+          setError(
+            "Email atau kata sandi salah. Pastikan akun admin sudah terdaftar di Supabase Auth."
+          );
+        } else if (msg.includes("email not confirmed")) {
+          setError(
+            "Email admin belum dikonfirmasi. Silakan cek kotak masuk atau aktifkan akun di Supabase."
+          );
+        } else if (msg.includes("too many requests")) {
+          setError(
+            "Terlalu banyak percobaan masuk. Tunggu beberapa saat lalu coba lagi."
+          );
+        } else {
+          setError(loginError.message || "Gagal masuk. Silakan coba lagi.");
+        }
+        return;
+      }
 
       setTimeout(() => navigate(from, { replace: true }), 150);
-    } catch (err: any) {
-      console.error("Auth error:", err);
-      setError("Email atau sandi salah. Silakan coba lagi.");
+    } catch {
+      setError("Gagal terhubung ke server autentikasi. Periksa koneksi Anda.");
     } finally {
       setLoading(false);
     }
@@ -72,7 +107,7 @@ export default function Login() {
           {error && (
             <div className="bg-[#FDF2F2] text-[#A92828] p-4 rounded-lg text-xs font-semibold flex items-center gap-2 border border-[#FADDDD]">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
-              {error}
+              <span>{error}</span>
             </div>
           )}
 
@@ -85,6 +120,7 @@ export default function Login() {
               <input
                 type="email"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@bizga.com"
@@ -100,14 +136,31 @@ export default function Login() {
             <div className="relative">
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7A6B71]" />
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 required
                 minLength={6}
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••"
-                className="w-full pl-11 pr-4 py-3.5 bg-[#F8F4EE] border border-[#DFD5C8] rounded-lg focus:outline-none focus:border-[#5E0D2B] text-sm font-medium text-[#1C1518] transition-colors"
+                className="w-full pl-11 pr-11 py-3.5 bg-[#F8F4EE] border border-[#DFD5C8] rounded-lg focus:outline-none focus:border-[#5E0D2B] text-sm font-medium text-[#1C1518] transition-colors"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#7A6B71] hover:text-[#5E0D2B] transition-colors cursor-pointer"
+                aria-label={
+                  showPassword
+                    ? "Sembunyikan kata sandi"
+                    : "Tampilkan kata sandi"
+                }
+              >
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
+              </button>
             </div>
           </div>
 
